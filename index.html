@@ -60,7 +60,7 @@
 
   <main class="max-w-5xl mx-auto px-4 py-8 space-y-12">
 
-    <!-- 1. 情緒選擇器（對齊明確情緒與顏色設計） -->
+    <!-- 1. 情緒選擇器 -->
     <section class="space-y-4">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
@@ -90,7 +90,6 @@
 
     <!-- 3. 點播你的情緒歌曲（表單與雲端分享牆） -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <!-- 左側：點播你的情緒歌曲 -->
       <div class="lg:col-span-5 theme-card rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
         <div>
           <h3 class="text-xl font-bold flex items-center gap-2">
@@ -167,7 +166,7 @@
       </div>
     </section>
 
-    <!-- 4. 離店小問答（自動寄送至 yuli950204@gmail.com） -->
+    <!-- 4. 離店小問答（AJAX 直連寄送至 yuli950204@gmail.com） -->
     <section class="theme-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
       <div class="max-w-2xl">
         <span class="text-xs uppercase tracking-widest theme-accent-text font-semibold">Step 03 · Leave a Note</span>
@@ -175,14 +174,10 @@
         <p class="text-sm text-stone-400 mt-1">告訴我們今天的音樂與色彩體驗，你的想法會直接寄給我們。</p>
       </div>
 
-      <form id="feedback-form" action="https://formsubmit.co/yuli950204@gmail.com" method="POST" target="hidden_iframe" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <input type="hidden" name="_subject" value="【情緒咖啡音】收到一則新的客人離店小問答！" />
-        <input type="hidden" name="_captcha" value="false" />
-        <input type="hidden" name="_template" value="table" />
-
+      <form id="feedback-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label class="block text-xs text-stone-300 mb-1.5">1. 今天最喜歡哪一種情緒色調歌單？</label>
-          <select name="最喜歡的情緒色調歌單" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm focus:outline-none">
+          <select id="fb-mood" name="最喜歡的情緒色調歌單" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm focus:outline-none">
             <option value="喜（暖陽焦糖金）">喜（暖陽焦糖金）</option>
             <option value="怒（濃烈義式紅）">怒（濃烈義式紅）</option>
             <option value="哀（雨夜藍調藍）">哀（雨夜藍調藍）</option>
@@ -193,7 +188,7 @@
 
         <div>
           <label class="block text-xs text-stone-300 mb-1.5">2. 今天的音樂與色彩氛圍滿意度？</label>
-          <select name="整體體驗滿意度" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm focus:outline-none">
+          <select id="fb-rating" name="整體體驗滿意度" required class="w-full px-3.5 py-2.5 rounded-xl bg-black/40 border border-white/15 text-sm focus:outline-none">
             <option value="★★★★★ 非常喜歡，氛圍剛剛好">★★★★★ 非常喜歡，氛圍剛剛好</option>
             <option value="★★★★☆ 很不錯，下次還想來">★★★★☆ 很不錯，下次還想來</option>
             <option value="★★★☆☆ 普通，希望有更多曲風">★★★☆☆ 普通，希望有更多曲風</option>
@@ -202,19 +197,18 @@
 
         <div class="sm:col-span-2">
           <label class="block text-xs text-stone-300 mb-1.5">3. 想許願的歌曲或給我們的悄悄話（選填）</label>
-          <textarea name="客人許願與留言" rows="3" placeholder="例如：希望下次能聽到更多適合放鬆的旋律..."
+          <textarea id="fb-comment" name="客人許願與留言" rows="3" placeholder="例如：希望下次能聽到更多適合放鬆的旋律..."
             class="w-full px-3.5 py-2.5 rounded-xl bg-black/30 border border-white/15 text-sm focus:outline-none"></textarea>
         </div>
 
         <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <p id="feedback-msg" class="text-xs text-emerald-400 hidden">✅ 感謝你的回饋！訊息已成功傳送。</p>
+          <p id="feedback-msg" class="text-xs text-emerald-400 hidden"></p>
           <button type="submit" id="feedback-btn"
             class="sm:ml-auto px-6 py-3 rounded-xl theme-accent-bg text-white font-semibold text-sm shadow-lg hover:opacity-90 transition">
             送出我的想法 💌
           </button>
         </div>
       </form>
-      <iframe name="hidden_iframe" id="hidden_iframe" style="display:none;"></iframe>
     </section>
 
   </main>
@@ -358,7 +352,6 @@
       list.innerHTML = currentMood.songs.map((s, idx) => `
         <div class="theme-card rounded-2xl p-5 flex flex-col justify-between space-y-4 hover:border-white/20 transition shadow-lg">
           <div class="space-y-3.5">
-            <!-- 頂部：黑膠圖示 + TRACK 編號與曲風標籤 -->
             <div class="flex items-center gap-3.5">
               <div class="w-11 h-11 rounded-full bg-black/50 border border-white/10 flex items-center justify-center shrink-0 shadow-inner">
                 <div class="w-6 h-6 rounded-full border border-white/15 flex items-center justify-center">
@@ -373,19 +366,16 @@
               </div>
             </div>
 
-            <!-- 歌名與歌手 -->
             <div>
               <h4 class="text-lg font-bold text-stone-100 leading-snug">${s.title}</h4>
               <p class="text-xs font-semibold theme-accent-text mt-0.5">${s.artist}</p>
             </div>
 
-            <!-- 氛圍描述 -->
             <p class="text-xs text-stone-300 leading-relaxed">
               ${s.note}
             </p>
           </div>
 
-          <!-- 底部：滿版前往 YouTube 聆聽按鈕 -->
           <div class="pt-1">
             <a href="${s.url}" target="_blank" rel="noopener noreferrer"
               class="w-full py-2.5 px-4 rounded-xl theme-accent-bg text-white text-xs font-bold shadow-md hover:opacity-90 active:scale-[0.99] transition flex items-center justify-center gap-1.5">
@@ -511,15 +501,53 @@
       }
     });
 
-    // 離店小問答送出提示
-    document.getElementById("feedback-form").addEventListener("submit", () => {
+    // 離店小問答 AJAX 直連寄信（yuli950204@gmail.com）
+    document.getElementById("feedback-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
       const btn = document.getElementById("feedback-btn");
       const msg = document.getElementById("feedback-msg");
-      btn.textContent = "傳送中...";
-      setTimeout(() => {
-        btn.textContent = "已送出 💌";
+      const moodVal = document.getElementById("fb-mood").value;
+      const ratingVal = document.getElementById("fb-rating").value;
+      const commentVal = document.getElementById("fb-comment").value.trim() || "（未填寫文字留言）";
+
+      btn.disabled = true;
+      btn.textContent = "正在寄送中...";
+      msg.classList.add("hidden");
+
+      try {
+        const res = await fetch("https://formsubmit.co/ajax/yuli950204@gmail.com", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Accept": "application/json"
+          },
+          body: JSON.stringify({
+            _subject: "【情緒咖啡音】收到一則新的客人離店小問答！",
+            _template: "table",
+            "最喜歡的情緒色調歌單": moodVal,
+            "整體體驗滿意度": ratingVal,
+            "客人許願與留言": commentVal
+          })
+        });
+
+        if (res.ok) {
+          btn.textContent = "已送出 💌";
+          msg.className = "text-xs text-emerald-400";
+          msg.textContent = "✅ 感謝你的回饋！訊息已成功傳送至信箱。";
+          msg.classList.remove("hidden");
+          document.getElementById("feedback-form").reset();
+        } else {
+          throw new Error("寄送回應異常");
+        }
+      } catch (err) {
+        btn.textContent = "重新送出 💌";
+        msg.className = "text-xs text-amber-400";
+        msg.textContent = "⚠️ 傳送時網路忙碌，請稍後再試一次。";
         msg.classList.remove("hidden");
-      }, 800);
+      } finally {
+        btn.disabled = false;
+        setTimeout(() => { btn.textContent = "送出我的想法 💌"; }, 3000);
+      }
     });
   </script>
 </body>
