@@ -167,12 +167,12 @@ cat << 'EOF' > ~/Desktop/mood-cafe/index.html
       </div>
     </section>
 
-    <!-- 4. 離店小問答（AJAX 直連寄送至 yuli950204@gmail.com） -->
+    <!-- 4. 離店小問答（直接寫入 Firebase 雲端後台 feedbacks 集合） -->
     <section class="theme-card rounded-2xl p-6 sm:p-8 space-y-6 shadow-xl">
       <div class="max-w-2xl">
         <span class="text-xs uppercase tracking-widest theme-accent-text font-semibold">Step 03 · Leave a Note</span>
         <h3 class="text-2xl font-bold mt-1">離店小問答 · 留下你的聲音回饋</h3>
-        <p class="text-sm text-stone-400 mt-1">告訴我們今天的音樂與色彩體驗，你的想法會直接寄給我們。</p>
+        <p class="text-sm text-stone-400 mt-1">告訴我們今天的音樂與色彩體驗，你的回饋會直接同步傳送給我們。</p>
       </div>
 
       <form id="feedback-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -502,7 +502,7 @@ cat << 'EOF' > ~/Desktop/mood-cafe/index.html
       }
     });
 
-    // 離店小問答 AJAX 直連寄信（yuli950204@gmail.com）
+    // 離店小問答：直接存入 Firebase Firestore (feedbacks 集合) 並同步背景寄信
     document.getElementById("feedback-form").addEventListener("submit", async (e) => {
       e.preventDefault();
       const btn = document.getElementById("feedback-btn");
@@ -512,38 +512,42 @@ cat << 'EOF' > ~/Desktop/mood-cafe/index.html
       const commentVal = document.getElementById("fb-comment").value.trim() || "（未填寫文字留言）";
 
       btn.disabled = true;
-      btn.textContent = "正在寄送中...";
+      btn.textContent = "正在傳送中...";
       msg.classList.add("hidden");
 
       try {
-        const res = await fetch("https://formsubmit.co/ajax/yuli950204@gmail.com", {
+        if (!db) throw new Error("資料庫尚未連線");
+
+        await addDoc(collection(db, "feedbacks"), {
+          favoriteMood: moodVal,
+          rating: ratingVal,
+          comment: commentVal,
+          submittedAtLocal: new Date().toLocaleString("zh-TW", { timeZone: "Asia/Taipei" }),
+          createdAt: serverTimestamp()
+        });
+
+        // 同步背景嘗試寄信備份（不影響前台成功狀態）
+        fetch("https://formsubmit.co/ajax/yuli950204@gmail.com", {
           method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "Accept": "application/json"
-          },
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
             _subject: "【情緒咖啡音】收到一則新的客人離店小問答！",
-            _template: "table",
             "最喜歡的情緒色調歌單": moodVal,
             "整體體驗滿意度": ratingVal,
             "客人許願與留言": commentVal
           })
-        });
+        }).catch(() => {});
 
-        if (res.ok) {
-          btn.textContent = "已送出 💌";
-          msg.className = "text-xs text-emerald-400";
-          msg.textContent = "✅ 感謝你的回饋！訊息已成功傳送至信箱。";
-          msg.classList.remove("hidden");
-          document.getElementById("feedback-form").reset();
-        } else {
-          throw new Error("寄送回應異常");
-        }
+        btn.textContent = "已送出 💌";
+        msg.className = "text-xs text-emerald-400";
+        msg.textContent = "✅ 感謝你的回饋！已成功儲存至雲端後台。";
+        msg.classList.remove("hidden");
+        document.getElementById("feedback-form").reset();
       } catch (err) {
+        console.error("問答寫入失敗:", err);
         btn.textContent = "重新送出 💌";
         msg.className = "text-xs text-amber-400";
-        msg.textContent = "⚠️ 傳送時網路忙碌，請稍後再試一次。";
+        msg.textContent = "⚠️ 雲端寫入發生異常，請稍後再試一次。";
         msg.classList.remove("hidden");
       } finally {
         btn.disabled = false;
