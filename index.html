@@ -1,3 +1,4 @@
+cat << 'EOF' > ~/Desktop/mood-cafe/index.html
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
@@ -73,7 +74,7 @@
       <div id="mood-buttons" class="grid grid-cols-2 sm:grid-cols-5 gap-3.5"></div>
     </section>
 
-    <!-- 2. 專屬推薦歌單（三欄卡片＋前往 YouTube 聆聽按鈕） -->
+    <!-- 2. 專屬推薦歌單 -->
     <section class="space-y-5">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
         <div>
@@ -88,7 +89,7 @@
       <div id="song-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
 
-    <!-- 3. 點播你的情緒歌曲（表單與雲端分享牆） -->
+    <!-- 3. 點播你的情緒歌曲 -->
     <section class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div class="lg:col-span-5 theme-card rounded-2xl p-6 sm:p-7 space-y-5 shadow-xl">
         <div>
@@ -217,7 +218,7 @@
     Mood Café Audio · 情緒咖啡音互動體驗網頁
   </footer>
 
-  <!-- Firebase SDK (已綁定全新專案 mood-cafe-new) -->
+  <!-- Firebase SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -552,3 +553,4 @@
   </script>
 </body>
 </html>
+EOF
